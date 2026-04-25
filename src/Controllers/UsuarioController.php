@@ -35,7 +35,14 @@
                 //Instancia o Model (cria o objeto Usuario)
                 $usuario = new Usuario($nome, $email, $senha);
 
-                //"Salva" o usuário na sessão (sobrescrevendo o anterior, se houver)
+                //Salva usando PDO no banco de dados
+                if (!$usuario->save()) {
+                    $_SESSION['erro'] = "Erro ao salvar no banco de dados.";
+                    header("Location: index.php?action=index");
+                    exit;
+                }
+
+                //Guarda o usuário na sessão para exibição após o cadastro
                 $_SESSION['usuario'] = [
                     'nome' => $usuario->getNome(),
                     'email' => $usuario->getEmail(),

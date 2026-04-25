@@ -1,7 +1,9 @@
 <?php
 
+require_once __DIR__ . '/../Database.php';
+
     class Usuario { 
-        //Atrubutos privados para garantir o encapsulamento
+        //Atributos privados para garantir o encapsulamento
         private $nome;
         private $email;
         private $senha;
@@ -11,7 +13,6 @@
             $this->nome = $nome;
             $this->email = $email;
             $this->senha = $senha;
-            
         }
 
         //Getters para acessar as propriedades de forma controlada
@@ -24,7 +25,22 @@
         }
 
         public function getSenha(){
-            return $this->$senha;
+            return $this->senha;
+        }
+
+        //Salva o usuário no banco de dados usando PDO
+        public function save(): bool {
+            try {
+                $pdo = Database::getConnection();
+                $stmt = $pdo->prepare('INSERT INTO usuario (nome, email, senha) VALUES (:nome, :email, :senha)');
+                return $stmt->execute([
+                    ':nome' => $this->nome,
+                    ':email' => $this->email,
+                    ':senha' => $this->senha
+                ]);
+            } catch (PDOException $e) {
+                return false;
+            }
         }
 
     } 
